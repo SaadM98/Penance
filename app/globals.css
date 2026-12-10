@@ -1,26 +1,95 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --paper: #fff4d6;
+  --ink: #1b1209;
+  --tomato: #ee4b2b;
+  --mustard: #ffc928;
+  --wood: #8a5a2b;
+  --teal: #19b5a5;
+  --cream: #fffaf0;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+  --color-paper: var(--paper);
+  --color-ink: var(--ink);
+  --color-tomato: var(--tomato);
+  --color-mustard: var(--mustard);
+  --color-wood: var(--wood);
+  --color-teal: var(--teal);
+  --color-cream: var(--cream);
+  --font-display: var(--font-bangers);
+  --font-sans: var(--font-nunito);
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background-color: var(--paper);
+  background-image: radial-gradient(rgba(27, 18, 9, 0.12) 1.2px, transparent 1.2px);
+  background-size: 18px 18px;
+  color: var(--ink);
+  font-family: var(--font-nunito), system-ui, sans-serif;
+  font-weight: 700;
 }
+
+/* Cartoon building blocks */
+.cartoon-card {
+  background: var(--cream);
+  border: 4px solid var(--ink);
+  border-radius: 1.25rem;
+  box-shadow: 6px 6px 0 var(--ink);
+}
+
+.cartoon-btn {
+  font-family: var(--font-bangers), system-ui, sans-serif;
+  letter-spacing: 0.06em;
+  font-size: 1.5rem;
+  background: var(--tomato);
+  color: #fff;
+  border: 4px solid var(--ink);
+  border-radius: 999px;
+  padding: 0.5rem 1.75rem;
+  box-shadow: 5px 5px 0 var(--ink);
+  transition: transform 0.08s, box-shadow 0.08s;
+  cursor: pointer;
+}
+.cartoon-btn:hover {
+  transform: translate(-2px, -2px) rotate(-1deg);
+  box-shadow: 7px 7px 0 var(--ink);
+}
+.cartoon-btn:active {
+  transform: translate(4px, 4px);
+  box-shadow: 1px 1px 0 var(--ink);
+}
+.cartoon-btn.alt {
+  background: var(--mustard);
+  color: var(--ink);
+}
+
+.display {
+  font-family: var(--font-bangers), system-ui, sans-serif;
+  letter-spacing: 0.04em;
+  text-shadow: 4px 4px 0 var(--ink);
+  -webkit-text-stroke: 2px var(--ink);
+  paint-order: stroke fill;
+}
+
+@keyframes judge-blink {
+  0%, 92%, 100% { transform: scaleY(1); }
+  96% { transform: scaleY(0.1); }
+}
+@keyframes judge-breathe {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-4px); }
+}
+@keyframes mouth-flap {
+  0%, 100% { transform: scaleY(0.4); }
+  50% { transform: scaleY(1.2); }
+}
+@keyframes screen-shake {
+  0%, 100% { transform: translate(0, 0); }
+  20% { transform: translate(-6px, 3px); }
+  40% { transform: translate(5px, -4px); }
+  60% { transform: translate(-4px, -3px); }
+  80% { transform: translate(3px, 4px); }
+}
+.shake { animation: screen-shake 0.35s ease-in-out; }
