@@ -68,7 +68,15 @@ body {
 .display {
   font-family: var(--font-bangers), system-ui, sans-serif;
   letter-spacing: 0.04em;
-  /* Shadow and outline scale with font size: chunky on heroes, clean on small labels. */
+  /* Default (ink-coloured) text: no outline, just a soft offset so it stays crisp and readable. */
+  text-shadow: max(1px, 0.04em) max(1px, 0.04em) 0 rgba(27, 18, 9, 0.22);
+}
+/* Coloured comic text (red, yellow, teal, white) keeps the chunky outline + hard shadow.
+   Both effects scale with font size so small labels stay legible. */
+.display[class*="text-tomato"],
+.display[class*="text-mustard"],
+.display[class*="text-teal"],
+.display[class*="text-white"] {
   text-shadow: max(1px, 0.055em) max(1px, 0.055em) 0 var(--ink);
   -webkit-text-stroke: max(0.4px, 0.025em) var(--ink);
   paint-order: stroke fill;
