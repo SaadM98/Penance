@@ -65,7 +65,7 @@ export function JoinForm({ initialCode = "", lockCode = false, onJoined }: JoinF
           autoComplete="off"
           spellCheck={false}
           placeholder="ABC123"
-          className={`${inputClass} display text-center text-4xl tracking-[0.3em] ${lockCode ? "bg-mustard/40" : ""}`}
+          className={`${inputClass} !text-3xl text-center font-extrabold uppercase tracking-[0.3em] ${lockCode ? "bg-mustard/40" : ""}`}
         />
       </div>
 
