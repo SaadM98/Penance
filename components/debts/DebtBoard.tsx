@@ -59,7 +59,7 @@ export function DebtBoard({ court, members, me }: DebtBoardProps) {
   return (
     <section aria-label={`Debts for ${court.name}`} className="grid gap-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 className="display text-4xl text-tomato">The Docket</h2>
+        <h2 className="display text-4xl text-tomato">The Cases</h2>
         {!filing && (
           <button type="button" className="cartoon-btn" onClick={() => setFiling(true)} disabled={members.length < 2}>
             File a debt
