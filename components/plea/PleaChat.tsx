@@ -2,9 +2,10 @@
 
 import { AnimatePresence, motion } from "framer-motion";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import type { JudgeMood } from "@/components/Judge";
 import { JudgeSpeech } from "@/components/JudgeSpeech";
-import { logEvent } from "@/lib/courts";
+import { addForfeit, logEvent, setForfeitStatus } from "@/lib/courts";
 import {
   MAX_PLEA_TURNS,
   applyPleaAdjustment,
@@ -57,6 +58,7 @@ export function PleaChat({ debt, debtor, creditor, courtId, onClose, onChanged }
   const [slam, setSlam] = useState(0);
   const [stamp, setStamp] = useState<PleaOutcome["type"] | null>(null);
   const [counter, setCounter] = useState<string | null>(null);
+  const [counterValue, setCounterValue] = useState(0);
   const [closed, setClosed] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [currentDebt, setCurrentDebt] = useState<Debt>(debt);
@@ -122,7 +124,10 @@ export function PleaChat({ debt, debtor, creditor, courtId, onClose, onChanged }
         setSlam((s) => s + 1);
         setStamp(outcome.type);
         window.setTimeout(() => setStamp(null), 2200);
-        if (outcome.type === "counter" && outcome.counterOffer) setCounter(outcome.counterOffer);
+        if (outcome.type === "counter" && outcome.counterOffer) {
+          setCounter(outcome.counterOffer);
+          setCounterValue(outcome.adjustment);
+        }
         if (outcome.type === "granted") {
           setClosed(true);
           void celebrate();
@@ -159,14 +164,26 @@ export function PleaChat({ debt, debtor, creditor, courtId, onClose, onChanged }
     [canPlead, messages, currentDebt, persist, courtId, debtor.nickname, debt.unit, onChanged],
   );
 
+  // "Deal!" turns the Judge's counter-offer into a real, already-accepted forfeit on the debt,
+  // so it follows the normal proof -> approve flow and reduces the debt by `counterValue`.
   const acceptCounter = useCallback(async () => {
+    if (!counter) return;
+    setError(null);
+    try {
+      const forfeit = await addForfeit({ debtId: debt.id, description: counter, value: counterValue, source: "judge" });
+      await setForfeitStatus(forfeit.id, "accepted");
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "The clerk couldn't file the deal. Try again!");
+      return;
+    }
     try {
       await logEvent(courtId, "plea_counter", `${debtor.nickname} accepted the Judge's counter-offer: ${counter}`);
     } catch {
-      // Closing with the deal in good faith is fine even if the feed line fails.
+      // The forfeit is saved; a missed feed line is not worth blocking the deal.
     }
+    onChanged();
     onClose();
-  }, [courtId, debtor.nickname, counter, onClose]);
+  }, [courtId, debt.id, debtor.nickname, counter, counterValue, onChanged, onClose]);
 
   const declineCounter = useCallback(() => {
     setCounter(null);
@@ -176,9 +193,9 @@ export function PleaChat({ debt, debtor, creditor, courtId, onClose, onChanged }
   }, []);
 
   const spent = !closed && counter === null && !thinking && turnsLeft <= 0;
-  const unitLabel = currentDebt.unit === "$" ? "$" : " favour(s)";
 
-  return (
+  // Portal to <body>: a tilted (transformed) ancestor card would otherwise trap `fixed` positioning.
+  return createPortal(
     <div className="fixed inset-0 z-50 flex items-end justify-center bg-ink/70 p-0 sm:items-center sm:p-4" role="presentation">
       <motion.div
         role="dialog"
@@ -193,8 +210,8 @@ export function PleaChat({ debt, debtor, creditor, courtId, onClose, onChanged }
           <div className="min-w-0">
             <h2 className="display truncate text-lg">Plea Bargain</h2>
             <p className="truncate text-xs">
-              {debt.title}: {currentDebt.remaining}
-              {unitLabel} left{currentDebt.status === "paid" ? " (PAID!)" : ""}
+              {debt.title}: {currentDebt.unit === "$" ? `$${currentDebt.remaining}` : `${currentDebt.remaining} favour(s)`} left
+              {currentDebt.status === "paid" ? " (PAID!)" : ""}
             </p>
           </div>
           <button type="button" onClick={onClose} aria-label="Close plea bargain" className="cartoon-btn alt shrink-0 px-3 py-1 text-sm">
@@ -227,7 +244,9 @@ export function PleaChat({ debt, debtor, creditor, courtId, onClose, onChanged }
               The floor is yours, {debtor.nickname}. Be persuasive. Be charming. Be brief.
             </p>
           ) : null}
-          {messages.map((m, i) => (
+          {messages.map((m, i) =>
+            // The Judge's latest line is already in the speech bubble above; don't repeat it here.
+            i === messages.length - 1 && m.role === "judge" && m.content === judgeLine ? null : (
             <div key={i} className={m.role === "debtor" ? "flex justify-end" : "flex justify-start"}>
               <p
                 className={`max-w-[85%] rounded-2xl border-4 border-ink px-3 py-2 text-sm leading-snug ${
@@ -237,7 +256,8 @@ export function PleaChat({ debt, debtor, creditor, courtId, onClose, onChanged }
                 {m.content}
               </p>
             </div>
-          ))}
+            ),
+          )}
           {counter ? (
             <div className="cartoon-card bg-white p-3 text-sm">
               <p className="display mb-1 text-base">The Judge offers a deal</p>
@@ -321,6 +341,7 @@ export function PleaChat({ debt, debtor, creditor, courtId, onClose, onChanged }
           </form>
         )}
       </motion.div>
-    </div>
+    </div>,
+    document.body,
   );
 }
