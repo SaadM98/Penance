@@ -68,8 +68,9 @@ body {
 .display {
   font-family: var(--font-bangers), system-ui, sans-serif;
   letter-spacing: 0.04em;
-  text-shadow: 4px 4px 0 var(--ink);
-  -webkit-text-stroke: 2px var(--ink);
+  /* Shadow and outline scale with font size: chunky on heroes, clean on small labels. */
+  text-shadow: max(1px, 0.055em) max(1px, 0.055em) 0 var(--ink);
+  -webkit-text-stroke: max(0.4px, 0.025em) var(--ink);
   paint-order: stroke fill;
 }
 
